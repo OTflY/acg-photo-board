@@ -12,7 +12,13 @@
     "cap:sync": "npm run build && npx cap sync",
     "cap:ios": "npm run build && npx cap sync ios && npx cap open ios",
     "cap:android": "npm run build && npx cap sync android && npx cap open android",
-    "apk:release": "npm run build && npx cap copy android && cd android && ./gradlew --no-daemon assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../exports/次元摄榜-v1.0.0.apk"
+    "apk:release": "npm run build && npx cap copy android && cd android && ./gradlew --no-daemon assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../exports/次元摄榜-v1.0.0.apk",
+    "db:init": "node scripts/db-cli.mjs init",
+    "db:import-json": "node scripts/db-cli.mjs import-json",
+    "db:import-excel": "node scripts/db-cli.mjs import-excel",
+    "db:export-excel": "node scripts/db-cli.mjs export-excel",
+    "db:sync-github": "node scripts/db-cli.mjs sync-github",
+    "db:stats": "node scripts/db-cli.mjs stats"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

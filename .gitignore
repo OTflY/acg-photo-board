@@ -23,4 +23,8 @@ exports/*.apk
 *.log
 *.tsbuildinfo
 scripts/omp-crawl-task.md
+scripts/omp-db-task.md
 scripts/merge-extracted-data.mjs
+data/*.sqlite3
+data/*.sqlite3-shm
+data/*.sqlite3-wal
