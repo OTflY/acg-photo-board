@@ -293,14 +293,14 @@ export function FilterBar({
                   key={`${t.kind}-${t.name}`}
                   type="button"
                   onClick={() => onChange({ tag: active ? 'all' : t.name })}
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                     active
                       ? isRed
-                        ? 'bg-rose-500 text-white shadow-[0_4px_12px_-2px_rgba(225,29,72,0.5)]'
-                        : 'bg-zinc-900 text-amber-300 dark:bg-amber-400 dark:text-zinc-950 shadow-sm'
+                        ? 'bg-teal-600 text-white shadow-xs'
+                        : 'bg-orange-600 text-white shadow-xs'
                       : isRed
-                        ? 'bg-rose-500/[0.08] text-rose-700 hover:bg-rose-500/[0.15] dark:bg-rose-400/12 dark:text-rose-200'
-                        : 'bg-zinc-900/[0.05] text-zinc-700 hover:bg-zinc-900/[0.1] dark:bg-white/[0.07] dark:text-zinc-300'
+                        ? 'bg-teal-50 text-teal-700 border border-teal-200/70 hover:bg-teal-100 dark:bg-teal-500/14 dark:text-teal-200 dark:border-teal-400/20'
+                        : 'bg-orange-50 text-orange-700 border border-orange-200/70 hover:bg-orange-100 dark:bg-orange-500/14 dark:text-orange-200 dark:border-orange-400/20'
                   }`}
                 >
                   {t.name}

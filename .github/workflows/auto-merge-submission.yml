@@ -1,0 +1,64 @@
+name: Auto-Merge Approved Community Submission
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  ingest:
+    if: github.event.label.name == 'approved' || github.event.label.name == '已通过'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ingest Issue into Board & Shared Media JSON
+        id: ingest
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          RESULT=$(node scripts/ingest-github-issue.mjs)
+          echo "result=$RESULT" >> "$GITHUB_OUTPUT"
+          echo "Ingested: $RESULT"
+
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/rawBoardData.json src/data/communityMedia.json
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "data: sync approved community submission #${{ github.event.issue.number }}"
+            git push
+          fi
+
+      - name: Comment and close issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `✅ 投稿已自动合入主库并同步触发官网构建！约 1 分钟后全网访问 https://otfly.github.io/acg-photo-board/ 即可看到最新图文。\n\n\`${process.env.INGEST_RESULT}\``
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed'
+            });
+        env:
+          INGEST_RESULT: ${{ steps.ingest.outputs.result }}

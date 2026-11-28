@@ -1,13 +1,13 @@
 name: 投稿 / 补充摄影师口碑与图文证据
-description: 提交新的红榜种草、黑榜避雷，或为已有摄影师补充头像、各平台主页链接、主页截图与翻车作品图
+description: 提交红榜种草、黑榜避雷，或上传摄影师头像、各平台主页链接、主页截图与翻车作品图（审核通过后自动全网同步）
 title: "[投稿] "
 labels: ["社区投稿"]
 body:
   - type: markdown
     attributes:
       value: |
-        感谢共同维护二次元摄影口碑与避雷榜！请客观真实填写，注意对无关人员隐私打码。
-        **提示**：头像、各平台主页截图（防换 CN）、翻车作品图/实拍图可直接拖拽粘贴到下方文本框中上传。
+        感谢共同维护二次元摄影口碑与避雷榜！审核通过（打上 `approved` 标签）后，机器人会**自动将你上传的头像、主页链接、主页截图与翻车作品图同步发布到官网，所有人都能看到**。
+        **提示**：下方每个图片框都支持直接拖拽或粘贴图片，GitHub 会自动免费托管。
 
   - type: dropdown
     id: board
@@ -16,7 +16,7 @@ body:
       options:
         - 黑榜避雷（踩雷 / 翻车 / 态度或边界问题）
         - 红榜种草（好评 / 宝藏推荐）
-        - 为已有摄影补充资料（头像 / 主页 / 截图 / 澄清反转）
+        - 为已有摄影补充资料（头像 / 主页 / 截图 / 翻车图）
     validations:
       required: true
 
@@ -44,10 +44,10 @@ body:
     id: links
     attributes:
       label: 各平台主页链接（小红书 / 抖音 / 微博 / B站 / LOFTER / 米画师）
-      description: 建议附带真实主页 URL，防止后续换 CN 找不到对应账号
+      description: 每行一条真实主页 URL，自动生成可点击直达按钮
       placeholder: |
-        - 小红书主页：https://www.xiaohongshu.com/user/profile/...
-        - 抖音主页：https://www.douyin.com/user/...
+        https://www.xiaohongshu.com/user/profile/...
+        https://www.douyin.com/user/...
 
   - type: textarea
     id: review
@@ -58,16 +58,36 @@ body:
       required: true
 
   - type: textarea
-    id: evidence
+    id: avatar
     attributes:
-      label: 头像 / 平台主页截图 / 翻车作品图 / 实拍例图 / 聊天证据
-      description: 直接将图片拖拽或粘贴到此处即可自动上传托管
-      placeholder: 请在此粘贴头像、主页截图或翻车实拍对比图...
+      label: 摄影师头像（直接拖入 1 张图片）
+      description: 将摄影师头像图片拖入此处，审核后会自动展示在卡片与详情页左上角
+      placeholder: 在此粘贴或拖入头像图片...
+
+  - type: textarea
+    id: profile_shots
+    attributes:
+      label: 各平台主页截图（防换 CN / 改名）
+      description: 可拖入多张小红书 / 抖音 / 微博主页截图
+      placeholder: 在此粘贴或拖入平台主页截图...
+
+  - type: textarea
+    id: fail_works
+    attributes:
+      label: 翻车作品图 / 避雷证据图
+      description: 可拖入多张翻车实拍图、修图对比图等（注意无关人员打码）
+      placeholder: 在此粘贴或拖入翻车作品图...
+
+  - type: textarea
+    id: showcase_works
+    attributes:
+      label: 红榜实拍例图 / 聊天记录截图（选填）
+      placeholder: 在此粘贴或拖入实拍例图或聊天证据...
 
   - type: checkboxes
     id: terms
     attributes:
       label: 投稿须知确认
       options:
-        - label: 本人确认所填内容基于真实经历或公开信息，不恶意造谣，并同意以非商业共享协议（CC BY-NC-SA 4.0）收录展示。
+        - label: 本人确认所填内容基于真实经历或公开信息，不恶意造谣，并同意以非商业共享协议（CC BY-NC-SA 4.0）公开展示。
           required: true

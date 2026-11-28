@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DEFAULT_DATASET } from './data/defaultDataset';
+import communityMediaJson from './data/communityMedia.json';
 import type {
   EvidencePhoto,
   FilterState,
@@ -44,6 +45,39 @@ import {
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ToastBanner, type ToastMessage } from './components/Toast';
 import { ImageLightbox } from './components/Lightbox';
+
+const SHARED_CLOUD_MEDIA = communityMediaJson as Record<string, PhotographerMedia>;
+
+function mergeCloudAndLocalMedia(
+  cloud: Record<string, PhotographerMedia>,
+  local: Record<string, PhotographerMedia>
+): Record<string, PhotographerMedia> {
+  const keys = new Set([...Object.keys(cloud), ...Object.keys(local)]);
+  const merged: Record<string, PhotographerMedia> = {};
+  for (const id of keys) {
+    const c = cloud[id];
+    const l = local[id];
+    if (!c && l) {
+      merged[id] = l;
+      continue;
+    }
+    if (c && !l) {
+      merged[id] = c;
+      continue;
+    }
+    const linksMap = new Map((c?.profileLinks || []).map((x) => [x.url, x]));
+    for (const x of l?.profileLinks || []) linksMap.set(x.url, x);
+    const photosMap = new Map((c?.photos || []).map((x) => [x.src, x]));
+    for (const x of l?.photos || []) photosMap.set(x.src, x);
+    merged[id] = {
+      avatar: l?.avatar || c?.avatar,
+      profileLinks: Array.from(linksMap.values()),
+      photos: Array.from(photosMap.values()),
+      updatedAt: l?.updatedAt || c?.updatedAt,
+    };
+  }
+  return merged;
+}
 
 const STORAGE_DATASET_KEY = 'acg_photo_board_dataset_v2';
 const STORAGE_NOTES_KEY = 'acg_photo_board_notes_v1';
@@ -106,7 +140,11 @@ export default function App() {
 
   const [dataset, setDataset] = useState<RawBoardDataset>(loadSavedDataset);
   const [notes, setNotes] = useState<Record<string, UserNote>>(loadSavedNotes);
-  const [mediaMap, setMediaMap] = useState<Record<string, PhotographerMedia>>({});
+  const [localMediaMap, setLocalMediaMap] = useState<Record<string, PhotographerMedia>>({});
+  const mediaMap = useMemo(
+    () => mergeCloudAndLocalMedia(SHARED_CLOUD_MEDIA, localMediaMap),
+    [localMediaMap]
+  );
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTERS);
   const deferredQuery = useDeferredValue(filters.query);
 
@@ -127,7 +165,7 @@ export default function App() {
   const loadMoreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    void loadAllMedia().then(setMediaMap);
+    void loadAllMedia().then(setLocalMediaMap);
   }, []);
 
   useEffect(() => {
@@ -371,7 +409,7 @@ export default function App() {
 
   const handleUpdateMedia = useCallback(
     (photographerId: string, next: PhotographerMedia) => {
-      setMediaMap((prev) => ({ ...prev, [photographerId]: next }));
+      setLocalMediaMap((prev) => ({ ...prev, [photographerId]: next }));
       void savePhotographerMedia(photographerId, next);
     },
     []

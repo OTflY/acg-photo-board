@@ -19,7 +19,7 @@ export function BoardBadge({
   if (board === 'red') {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full font-semibold tracking-tight backdrop-blur-md bg-rose-500/14 text-rose-600 dark:bg-rose-400/18 dark:text-rose-200 border border-rose-500/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] ${
+        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-rose-500 text-white shadow-[0_4px_12px_-3px_rgba(244,63,94,0.45)] ${
           compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
         }`}
       >
@@ -31,7 +31,7 @@ export function BoardBadge({
   if (board === 'black') {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full font-semibold tracking-tight backdrop-blur-md bg-zinc-900/85 text-amber-300 dark:bg-amber-400/15 dark:text-amber-200 border border-zinc-700/60 dark:border-amber-400/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] ${
+        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-zinc-900 text-amber-300 dark:bg-amber-400 dark:text-zinc-950 border border-amber-500/35 shadow-[0_4px_12px_-3px_rgba(245,158,11,0.35)] ${
           compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
         }`}
       >
@@ -42,7 +42,7 @@ export function BoardBadge({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-semibold tracking-tight backdrop-blur-md bg-gradient-to-r from-rose-500/16 via-violet-500/18 to-amber-500/16 text-violet-700 dark:text-violet-200 border border-violet-500/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] ${
+      className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-violet-600 text-white shadow-[0_4px_12px_-3px_rgba(124,58,237,0.45)] ${
         compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
       }`}
     >
@@ -59,37 +59,37 @@ const PLATFORM_META: Record<
   xhs: {
     label: '小红书',
     badgeClass:
-      'bg-rose-500/10 text-rose-700 border-rose-400/30 hover:bg-rose-500/16 dark:bg-rose-400/12 dark:text-rose-200 dark:border-rose-400/25',
+      'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/25',
   },
   dy: {
     label: '抖音',
     badgeClass:
-      'bg-zinc-900/6 text-zinc-800 border-zinc-900/10 hover:bg-zinc-900/10 dark:bg-white/10 dark:text-zinc-100 dark:border-white/12',
+      'bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200/80 dark:bg-slate-700/60 dark:text-slate-100 dark:border-slate-600',
   },
   wechat: {
     label: '微信',
     badgeClass:
-      'bg-emerald-500/10 text-emerald-700 border-emerald-400/30 hover:bg-emerald-500/16 dark:bg-emerald-400/12 dark:text-emerald-200 dark:border-emerald-400/25',
+      'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/25',
   },
   qq: {
     label: 'QQ',
     badgeClass:
-      'bg-sky-500/10 text-sky-700 border-sky-400/30 hover:bg-sky-500/16 dark:bg-sky-400/12 dark:text-sky-200 dark:border-sky-400/25',
+      'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/25',
   },
   weibo: {
     label: '微博',
     badgeClass:
-      'bg-orange-500/10 text-orange-700 border-orange-400/30 hover:bg-orange-500/16 dark:bg-orange-400/12 dark:text-orange-200 dark:border-orange-400/25',
+      'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 dark:bg-orange-500/15 dark:text-orange-200 dark:border-orange-400/25',
   },
   all: {
     label: '全平台',
     badgeClass:
-      'bg-indigo-500/10 text-indigo-700 border-indigo-400/30 hover:bg-indigo-500/16 dark:bg-indigo-400/12 dark:text-indigo-200 dark:border-indigo-400/25',
+      'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-200 dark:border-indigo-400/25',
   },
   other: {
     label: '账号',
     badgeClass:
-      'bg-slate-500/10 text-slate-700 border-slate-400/25 hover:bg-slate-500/16 dark:bg-slate-400/12 dark:text-slate-200 dark:border-slate-400/20',
+      'bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700',
   },
 };
 
@@ -118,11 +118,11 @@ export function SocialCopyPill({
       type="button"
       onClick={handleCopy}
       title={`点击复制${meta.label}：${social.value}`}
-      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border backdrop-blur-md transition duration-200 active:scale-95 ${
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border transition duration-150 active:scale-95 ${
         meta.badgeClass
       } ${large ? 'px-3.5 py-1.5 text-xs font-medium' : 'px-2.5 py-0.5 text-[11px] font-medium'}`}
     >
-      <span className="shrink-0 opacity-75">{meta.label}</span>
+      <span className="shrink-0 font-semibold opacity-80">{meta.label}</span>
       <span className="truncate font-mono">{social.value}</span>
       {copied ? (
         <Check className="h-3 w-3 shrink-0 text-emerald-500" />
@@ -147,9 +147,9 @@ export function RegionChips({ regions }: { regions: string[] }) {
       {regions.slice(0, 3).map((r) => (
         <span
           key={r}
-          className="inline-flex items-center gap-0.5 rounded-full bg-zinc-900/[0.055] dark:bg-white/[0.08] border border-white/50 dark:border-white/[0.08] px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-200"
+          className="inline-flex items-center gap-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-400/25 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300"
         >
-          <MapPin className="h-2.5 w-2.5 text-zinc-400" />
+          <MapPin className="h-2.5 w-2.5 text-sky-500 dark:text-sky-400" />
           {r}
         </span>
       ))}

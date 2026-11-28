@@ -37,19 +37,26 @@ export const PhotographerCard = memo(function PhotographerCard({
 }: PhotographerCardProps) {
   const isBookmarked = note && note.status !== 'none';
 
-  const auraGradient =
+  const cardToneClass =
     item.board === 'red'
-      ? 'from-rose-400/18 via-pink-300/6 to-transparent dark:from-rose-500/16 dark:via-pink-500/5'
+      ? 'card-red'
       : item.board === 'black'
-        ? 'from-amber-400/16 via-zinc-500/6 to-transparent dark:from-amber-400/14 dark:via-zinc-400/4'
-        : 'from-violet-500/18 via-rose-400/8 to-transparent dark:from-violet-500/18 dark:via-rose-500/6';
+        ? 'card-black'
+        : 'card-both';
+
+  const topStripClass =
+    item.board === 'red'
+      ? 'from-rose-500 via-pink-400 to-teal-400'
+      : item.board === 'black'
+        ? 'from-amber-500 via-orange-500 to-zinc-800'
+        : 'from-rose-500 via-violet-500 to-amber-400';
 
   const avatarTint =
     item.board === 'red'
       ? 'from-rose-500 to-pink-500 text-white'
       : item.board === 'black'
-        ? 'from-zinc-700 to-zinc-900 text-amber-300'
-        : 'from-violet-500 to-indigo-600 text-white';
+        ? 'from-amber-500 to-orange-600 text-white'
+        : 'from-violet-600 to-indigo-600 text-white';
 
   const displayTags =
     item.board === 'both'
@@ -65,11 +72,11 @@ export const PhotographerCard = memo(function PhotographerCard({
   return (
     <article
       onClick={onSelect}
-      className="liquid-window liquid-card-opt group relative flex flex-col justify-between overflow-hidden rounded-[26px] p-4 sm:p-4.5 cursor-pointer hover:-translate-y-1 active:scale-[0.985]"
+      className={`liquid-window ${cardToneClass} liquid-card-opt group relative flex flex-col justify-between overflow-hidden rounded-[24px] p-4 sm:p-4.5 cursor-pointer hover:-translate-y-1 active:scale-[0.985]`}
     >
-      {/* Top Subtle Board Ambient Aura */}
+      {/* Crisp 3px Semantic Gradient Accent Bar */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b ${auraGradient}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${topStripClass} opacity-90`}
       />
 
       <div className="relative z-10 space-y-3">
@@ -191,18 +198,21 @@ export const PhotographerCard = memo(function PhotographerCard({
           </div>
         )}
 
-        {/* Smart Tags */}
+        {/* Smart Tags — Distinct Teal (strengths) vs Orange-Red (warnings) */}
         {displayTags.length > 0 && (
           <div className="flex flex-wrap gap-1">
             {displayTags.map((tag) => {
               const isBlackTag = item.blackTags.includes(tag);
+              const isSevere = /未成年|骚扰|跑路/.test(tag);
               return (
                 <span
                   key={tag}
-                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium ${
-                    isBlackTag
-                      ? 'bg-amber-500/10 text-amber-800 dark:bg-amber-400/14 dark:text-amber-200'
-                      : 'bg-rose-500/10 text-rose-700 dark:bg-rose-400/14 dark:text-rose-200'
+                  className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                    isSevere
+                      ? 'bg-red-50 text-red-700 border border-red-200/80 dark:bg-red-500/18 dark:text-red-200 dark:border-red-400/25'
+                      : isBlackTag
+                        ? 'bg-orange-50 text-orange-700 border border-orange-200/70 dark:bg-orange-500/14 dark:text-orange-200 dark:border-orange-400/20'
+                        : 'bg-teal-50 text-teal-700 border border-teal-200/70 dark:bg-teal-500/14 dark:text-teal-200 dark:border-teal-400/20'
                   }`}
                 >
                   #{tag}
@@ -212,13 +222,13 @@ export const PhotographerCard = memo(function PhotographerCard({
           </div>
         )}
 
-        {/* Frosted Inner Preview Quotes */}
+        {/* Distinct Semantic Quote Surfaces */}
         <div className="space-y-1.5">
           {item.summaryRed && (
-            <div className="rounded-[16px] bg-rose-500/[0.06] dark:bg-rose-400/[0.08] border border-rose-300/35 dark:border-rose-400/15 px-3 py-2">
+            <div className="rounded-[15px] bg-rose-50/90 dark:bg-rose-500/[0.11] border border-rose-200/75 dark:border-rose-400/22 px-3 py-2">
               <div className="flex items-start gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 mt-0.5 shrink-0 text-rose-500 dark:text-rose-300" />
-                <p className="text-[12.5px] leading-relaxed text-zinc-700 dark:text-zinc-200 line-clamp-3">
+                <p className="text-[12.5px] leading-relaxed text-zinc-800 dark:text-zinc-100 line-clamp-3">
                   {item.summaryRed}
                 </p>
               </div>
@@ -226,10 +236,10 @@ export const PhotographerCard = memo(function PhotographerCard({
           )}
 
           {item.summaryBlack && (
-            <div className="liquid-inset rounded-[16px] px-3 py-2">
+            <div className="rounded-[15px] bg-amber-50/80 dark:bg-amber-500/[0.09] border border-amber-200/80 dark:border-amber-400/22 px-3 py-2">
               <div className="flex items-start gap-1.5">
                 <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <p className="text-[12.5px] leading-relaxed text-zinc-700 dark:text-zinc-200 line-clamp-3">
+                <p className="text-[12.5px] leading-relaxed text-zinc-800 dark:text-zinc-100 line-clamp-3">
                   {item.summaryBlack}
                 </p>
               </div>
