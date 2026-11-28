@@ -31,6 +31,7 @@ import type { ImportResult } from './utils/excel';
 import { loadAllMedia, savePhotographerMedia } from './utils/media';
 import { GITHUB_REPO_URL } from './utils/github';
 import { HeaderBar } from './components/HeaderBar';
+import type { ThemeStyle } from './components/BadgeHelpers';
 import { FilterBar } from './components/FilterBar';
 import {
   PhotographerCard,
@@ -82,6 +83,7 @@ function mergeCloudAndLocalMedia(
 const STORAGE_DATASET_KEY = 'acg_photo_board_dataset_v2';
 const STORAGE_NOTES_KEY = 'acg_photo_board_notes_v1';
 const STORAGE_THEME_KEY = 'acg_photo_board_theme_v1';
+const STORAGE_STYLE_KEY = 'acg_photo_board_style_v1';
 const PAGE_SIZE = 24;
 
 const INITIAL_FILTERS: FilterState = {
@@ -138,6 +140,11 @@ export default function App() {
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
   });
 
+  const [themeStyle, setThemeStyle] = useState<ThemeStyle>(() => {
+    const saved = localStorage.getItem(STORAGE_STYLE_KEY);
+    return saved === 'classic' ? 'classic' : 'minimal';
+  });
+
   const [dataset, setDataset] = useState<RawBoardDataset>(loadSavedDataset);
   const [notes, setNotes] = useState<Record<string, UserNote>>(loadSavedNotes);
   const [localMediaMap, setLocalMediaMap] = useState<Record<string, PhotographerMedia>>({});
@@ -172,6 +179,11 @@ export default function App() {
     document.documentElement.classList.toggle('dark', dark);
     localStorage.setItem(STORAGE_THEME_KEY, dark ? 'dark' : 'light');
   }, [dark]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeStyle;
+    localStorage.setItem(STORAGE_STYLE_KEY, themeStyle);
+  }, [themeStyle]);
 
   useEffect(() => {
     try {
@@ -596,6 +608,17 @@ export default function App() {
           onQueryChange={(query) => setFilters((f) => ({ ...f, query }))}
           dark={dark}
           onToggleDark={() => setDark((d) => !d)}
+          themeStyle={themeStyle}
+          onToggleThemeStyle={() => {
+            setThemeStyle((s) => {
+              const next = s === 'minimal' ? 'classic' : 'minimal';
+              showToast(
+                next === 'minimal' ? '已切换：极简绿红主题（默认）' : '已切换：经典原版主题',
+                'info'
+              );
+              return next;
+            });
+          }}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
           compareCount={compareIds.length}
@@ -648,6 +671,7 @@ export default function App() {
 
           <FilterBar
             filters={filters}
+            themeStyle={themeStyle}
             onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
             onReset={() => setFilters(INITIAL_FILTERS)}
             counts={counts}
@@ -694,6 +718,7 @@ export default function App() {
                 items={visibleItems}
                 mediaMap={mediaMap}
                 notes={notes}
+                themeStyle={themeStyle}
                 compareIds={compareIds}
                 onSelect={(p) => setSelectedId(p.id)}
                 onToggleBookmark={handleToggleBookmark}
@@ -715,6 +740,7 @@ export default function App() {
                   item={item}
                   media={mediaMap[item.id]}
                   note={notes[item.id]}
+                  themeStyle={themeStyle}
                   isCompared={compareIds.includes(item.id)}
                   onSelect={() => setSelectedId(item.id)}
                   onToggleBookmark={(e) => handleToggleBookmark(item.id, e)}

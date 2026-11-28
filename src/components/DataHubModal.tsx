@@ -35,6 +35,7 @@ import {
   PROFILE_PLATFORM_LABELS,
 } from '../utils/media';
 import { buildGitHubSubmissionUrl, GITHUB_REPO_URL } from '../utils/github';
+import { submitAnonymously } from '../utils/submitRelay';
 
 export interface NewPhotographerPayload {
   name: string;
@@ -94,6 +95,7 @@ export function DataHubModal({
   const [comment, setComment] = useState('');
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>(undefined);
   const [uploadedPhotos, setUploadedPhotos] = useState<EvidencePhoto[]>([]);
+  const [submittingCloud, setSubmittingCloud] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -181,9 +183,13 @@ export function DataHubModal({
     setUploadedPhotos([]);
   };
 
-  const handleSubmitNew = (e: React.FormEvent) => {
+  const handleSubmitNew = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !comment.trim()) return;
+    if (!name.trim() || !comment.trim() || submittingCloud) return;
+    const links = parseProfileLinks();
+    setSubmittingCloud(true);
+
+    // 1. Immediately save to local board so user sees it right away
     onCreatePhotographer({
       name: name.trim(),
       board,
@@ -193,9 +199,26 @@ export function DataHubModal({
       dy: dy.trim(),
       comment: comment.trim(),
       avatar: avatarPreview,
-      profileLinks: parseProfileLinks(),
+      profileLinks: links,
       photos: uploadedPhotos,
     });
+
+    // 2. Also submit anonymously (no GitHub account required) to /api/submit cloud relay if enabled
+    const res = await submitAnonymously({
+      name: name.trim(),
+      board,
+      region: region.trim(),
+      price: price.trim(),
+      xhs: xhs.trim(),
+      dy: dy.trim(),
+      profileUrls: links.map((l) => l.url),
+      comment: comment.trim(),
+      avatar: avatarPreview,
+      photos: uploadedPhotos,
+    });
+
+    setSubmittingCloud(false);
+    onToast(res.message, res.mode === 'cloud' ? 'success' : 'info');
     resetForm();
     onClose();
   };
@@ -669,20 +692,21 @@ export function DataHubModal({
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="space-y-2">
                     <button
                       type="submit"
-                      className="w-full rounded-full bg-zinc-900 dark:bg-white py-2.5 text-xs sm:text-sm font-bold text-white dark:text-zinc-900 shadow-md hover:opacity-90 transition active:scale-[0.98]"
+                      disabled={submittingCloud}
+                      className="w-full rounded-full bg-zinc-900 dark:bg-white py-3 text-sm font-bold text-white dark:text-zinc-900 shadow-sm hover:opacity-90 disabled:opacity-50 transition active:scale-[0.98]"
                     >
-                      保存到本机榜单
+                      {submittingCloud ? '正在提交投稿...' : '免登录直接提交投稿（无需 GitHub 账号）'}
                     </button>
                     <button
                       type="button"
                       onClick={handleOpenGitHubIssue}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-rose-500 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-rose-600 transition active:scale-[0.98]"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-zinc-200 dark:border-white/12 bg-zinc-100/80 dark:bg-white/[0.06] py-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 transition"
                     >
-                      <Github className="h-4 w-4" />
-                      去 GitHub 投稿公开收录
+                      <Github className="h-3.5 w-3.5" />
+                      有 GitHub 账号？也可以直接发 Issue
                     </button>
                   </div>
                 </form>

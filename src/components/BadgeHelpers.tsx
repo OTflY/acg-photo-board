@@ -1,4 +1,6 @@
 import {
+  CheckCircle2,
+  AlertCircle,
   Sparkles,
   ShieldAlert,
   Scale,
@@ -9,17 +11,59 @@ import {
 import { useState } from 'react';
 import type { BoardType, SocialHandle } from '../types';
 
+export type ThemeStyle = 'minimal' | 'classic';
+
 export function BoardBadge({
   board,
   compact = false,
+  themeStyle = 'minimal',
 }: {
   board: BoardType;
   compact?: boolean;
+  themeStyle?: ThemeStyle;
 }) {
+  if (themeStyle === 'minimal') {
+    if (board === 'red') {
+      return (
+        <span
+          className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-emerald-600 text-white ${
+            compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
+          }`}
+        >
+          <CheckCircle2 className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+          红榜
+        </span>
+      );
+    }
+    if (board === 'black') {
+      return (
+        <span
+          className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-red-600 text-white ${
+            compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
+          }`}
+        >
+          <AlertCircle className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+          黑榜避雷
+        </span>
+      );
+    }
+    return (
+      <span
+        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900 ${
+          compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
+        }`}
+      >
+        <Scale className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} />
+        红黑争议
+      </span>
+    );
+  }
+
+  // Classic theme badges
   if (board === 'red') {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-rose-500 text-white shadow-[0_4px_12px_-3px_rgba(244,63,94,0.45)] ${
+        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-rose-500 text-white shadow-xs ${
           compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
         }`}
       >
@@ -31,7 +75,7 @@ export function BoardBadge({
   if (board === 'black') {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-zinc-900 text-amber-300 dark:bg-amber-400 dark:text-zinc-950 border border-amber-500/35 shadow-[0_4px_12px_-3px_rgba(245,158,11,0.35)] ${
+        className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-zinc-900 text-amber-300 dark:bg-amber-400 dark:text-zinc-950 ${
           compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
         }`}
       >
@@ -42,7 +86,7 @@ export function BoardBadge({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-violet-600 text-white shadow-[0_4px_12px_-3px_rgba(124,58,237,0.45)] ${
+      className={`inline-flex items-center gap-1 rounded-full font-bold tracking-tight bg-violet-600 text-white ${
         compact ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs'
       }`}
     >
@@ -52,45 +96,14 @@ export function BoardBadge({
   );
 }
 
-const PLATFORM_META: Record<
-  SocialHandle['platform'],
-  { label: string; badgeClass: string }
-> = {
-  xhs: {
-    label: '小红书',
-    badgeClass:
-      'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/25',
-  },
-  dy: {
-    label: '抖音',
-    badgeClass:
-      'bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200/80 dark:bg-slate-700/60 dark:text-slate-100 dark:border-slate-600',
-  },
-  wechat: {
-    label: '微信',
-    badgeClass:
-      'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/25',
-  },
-  qq: {
-    label: 'QQ',
-    badgeClass:
-      'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-400/25',
-  },
-  weibo: {
-    label: '微博',
-    badgeClass:
-      'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 dark:bg-orange-500/15 dark:text-orange-200 dark:border-orange-400/25',
-  },
-  all: {
-    label: '全平台',
-    badgeClass:
-      'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-200 dark:border-indigo-400/25',
-  },
-  other: {
-    label: '账号',
-    badgeClass:
-      'bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:border-zinc-700',
-  },
+const PLATFORM_LABEL: Record<SocialHandle['platform'], string> = {
+  xhs: '小红书',
+  dy: '抖音',
+  wechat: '微信',
+  qq: 'QQ',
+  weibo: '微博',
+  all: '全平台',
+  other: '账号',
 };
 
 export function SocialCopyPill({
@@ -103,13 +116,13 @@ export function SocialCopyPill({
   large?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
-  const meta = PLATFORM_META[social.platform];
+  const label = PLATFORM_LABEL[social.platform];
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
     navigator.clipboard?.writeText(social.value).catch(() => {});
     setCopied(true);
-    onCopied(meta.label, social.value);
+    onCopied(label, social.value);
     setTimeout(() => setCopied(false), 1600);
   };
 
@@ -117,17 +130,19 @@ export function SocialCopyPill({
     <button
       type="button"
       onClick={handleCopy}
-      title={`点击复制${meta.label}：${social.value}`}
-      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border transition duration-150 active:scale-95 ${
-        meta.badgeClass
-      } ${large ? 'px-3.5 py-1.5 text-xs font-medium' : 'px-2.5 py-0.5 text-[11px] font-medium'}`}
+      title={`点击复制${label}：${social.value}`}
+      className={`inline-flex max-w-full items-center gap-1.5 rounded-full border border-zinc-200/90 dark:border-white/10 bg-zinc-100/90 dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/80 dark:hover:bg-white/[0.12] transition duration-150 active:scale-95 ${
+        large ? 'px-3.5 py-1.5 text-xs font-medium' : 'px-2.5 py-0.5 text-[11px] font-medium'
+      }`}
     >
-      <span className="shrink-0 font-semibold opacity-80">{meta.label}</span>
+      <span className="shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">
+        {label}
+      </span>
       <span className="truncate font-mono">{social.value}</span>
       {copied ? (
-        <Check className="h-3 w-3 shrink-0 text-emerald-500" />
+        <Check className="h-3 w-3 shrink-0 text-emerald-600" />
       ) : (
-        <Copy className="h-3 w-3 shrink-0 opacity-50" />
+        <Copy className="h-3 w-3 shrink-0 opacity-45" />
       )}
     </button>
   );
@@ -147,9 +162,9 @@ export function RegionChips({ regions }: { regions: string[] }) {
       {regions.slice(0, 3).map((r) => (
         <span
           key={r}
-          className="inline-flex items-center gap-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-400/25 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300"
+          className="inline-flex items-center gap-0.5 rounded-full bg-zinc-100 dark:bg-white/[0.07] border border-zinc-200/80 dark:border-white/10 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-200"
         >
-          <MapPin className="h-2.5 w-2.5 text-sky-500 dark:text-sky-400" />
+          <MapPin className="h-2.5 w-2.5 text-zinc-400" />
           {r}
         </span>
       ))}

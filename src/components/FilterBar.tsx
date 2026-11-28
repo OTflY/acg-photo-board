@@ -4,6 +4,8 @@ import {
   Link2,
   ArrowUpDown,
   RotateCcw,
+  CheckCircle2,
+  AlertCircle,
   Sparkles,
   ShieldAlert,
   Scale,
@@ -11,9 +13,11 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { FilterState, PriceTier, SortMode } from '../types';
+import type { ThemeStyle } from './BadgeHelpers';
 
 interface FilterBarProps {
   filters: FilterState;
+  themeStyle: ThemeStyle;
   onChange: (patch: Partial<FilterState>) => void;
   onReset: () => void;
   counts: {
@@ -47,6 +51,7 @@ const SORT_OPTIONS: Array<{ value: SortMode; label: string }> = [
 
 export function FilterBar({
   filters,
+  themeStyle,
   onChange,
   onReset,
   counts,
@@ -54,6 +59,8 @@ export function FilterBar({
   topRegions,
   availableTags,
 }: FilterBarProps) {
+  const isMinimal = themeStyle === 'minimal';
+
   const hasActiveFilter =
     filters.query.trim() !== '' ||
     filters.board !== 'all' ||
@@ -76,42 +83,44 @@ export function FilterBar({
       label: '全部榜单',
       count: counts.all,
       icon: Layers,
-      pillClass:
-        'bg-white dark:bg-white/16 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] dark:shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)]',
-      activeTextClass: 'text-zinc-950 dark:text-white',
+      pillClass: 'bg-zinc-900 dark:bg-white shadow-xs',
+      activeTextClass: 'text-white dark:text-zinc-900',
     },
     {
       id: 'red',
-      label: '红榜种草',
+      label: '红榜推荐',
       count: counts.red,
-      icon: Sparkles,
-      pillClass:
-        'bg-gradient-to-b from-rose-500 to-rose-600 shadow-[0_8px_20px_-6px_rgba(225,29,72,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]',
+      icon: isMinimal ? CheckCircle2 : Sparkles,
+      pillClass: isMinimal
+        ? 'bg-emerald-600 shadow-xs'
+        : 'bg-gradient-to-b from-rose-500 to-rose-600 shadow-xs',
       activeTextClass: 'text-white',
     },
     {
       id: 'black',
       label: '黑榜避雷',
       count: counts.black,
-      icon: ShieldAlert,
-      pillClass:
-        'bg-gradient-to-b from-zinc-800 to-zinc-950 dark:from-amber-400 dark:to-amber-500 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)]',
-      activeTextClass: 'text-amber-300 dark:text-zinc-950',
+      icon: isMinimal ? AlertCircle : ShieldAlert,
+      pillClass: isMinimal
+        ? 'bg-red-600 shadow-xs'
+        : 'bg-gradient-to-b from-zinc-800 to-zinc-950 dark:from-amber-400 dark:to-amber-500 shadow-xs',
+      activeTextClass: isMinimal ? 'text-white' : 'text-amber-300 dark:text-zinc-950',
     },
     {
       id: 'both',
       label: '红黑争议',
       count: counts.both,
       icon: Scale,
-      pillClass:
-        'bg-gradient-to-r from-rose-500 via-violet-600 to-indigo-600 shadow-[0_8px_20px_-6px_rgba(124,58,237,0.5),inset_0_1px_0_rgba(255,255,255,0.35)]',
-      activeTextClass: 'text-white',
+      pillClass: isMinimal
+        ? 'bg-zinc-700 dark:bg-zinc-300 shadow-xs'
+        : 'bg-gradient-to-r from-rose-500 via-violet-600 to-indigo-600 shadow-xs',
+      activeTextClass: isMinimal ? 'text-white dark:text-zinc-900' : 'text-white',
     },
   ];
 
   return (
     <section className="space-y-3">
-      {/* Apple iOS 27 Segmented Liquid Glass Track + Sort */}
+      {/* Segmented Board Track + Sort */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
         <div className="liquid-dock inline-flex items-center gap-1 overflow-x-auto no-scrollbar scroll-fade-x md:no-mask rounded-full p-1 pr-5 md:pr-1 max-w-full">
           {boardTabs.map((tab) => {
@@ -140,7 +149,7 @@ export function FilterBar({
                 <span
                   className={`relative z-10 rounded-full px-1.5 py-0.2 text-[10.5px] font-bold ${
                     active
-                      ? 'bg-black/12 dark:bg-black/20 text-current'
+                      ? 'bg-black/15 dark:bg-black/20 text-current'
                       : 'bg-zinc-900/[0.06] dark:bg-white/[0.09] text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
@@ -151,7 +160,7 @@ export function FilterBar({
           })}
         </div>
 
-        {/* Result counter + Sort glass pills */}
+        {/* Result counter + Sort */}
         <div className="flex items-center justify-between lg:justify-end gap-2">
           <span className="text-xs text-zinc-500 dark:text-zinc-400 pl-1">
             共匹配{' '}
@@ -167,7 +176,7 @@ export function FilterBar({
               <select
                 value={filters.sort}
                 onChange={(e) => onChange({ sort: e.target.value as SortMode })}
-                className="appearance-none rounded-full border border-white/70 dark:border-white/12 bg-white/70 dark:bg-white/[0.07] backdrop-blur-xl py-1.5 pl-8.5 pr-7 text-xs font-semibold text-zinc-700 dark:text-zinc-200 shadow-xs focus:border-rose-400/60 focus:outline-none transition"
+                className="appearance-none rounded-full border border-zinc-200/90 dark:border-white/12 bg-white dark:bg-white/[0.07] py-1.5 pl-8.5 pr-7 text-xs font-semibold text-zinc-700 dark:text-zinc-200 focus:outline-none"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -178,33 +187,29 @@ export function FilterBar({
             </div>
 
             {hasActiveFilter && (
-              <motion.button
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                whileTap={{ scale: 0.94 }}
+              <button
                 type="button"
                 onClick={onReset}
-                className="inline-flex items-center gap-1 rounded-full border border-white/70 dark:border-white/12 bg-white/75 dark:bg-white/[0.08] backdrop-blur-xl px-3 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-200 hover:text-rose-600 dark:hover:text-rose-300 transition"
+                className="inline-flex items-center gap-1 rounded-full border border-zinc-200/90 dark:border-white/12 bg-white dark:bg-white/[0.08] px-3 py-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-200 hover:text-zinc-950 transition"
               >
                 <RotateCcw className="h-3 w-3" />
                 重置
-              </motion.button>
+              </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Liquid Glass Facet Filter Dock */}
-      <div className="liquid-window rounded-[24px] p-3 sm:p-3.5 space-y-2.5">
+      {/* Facet Filter Bar */}
+      <div className="liquid-window rounded-[22px] p-3 sm:p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          {/* Region Dropdown + Quick Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
             <div className="relative shrink-0">
               <MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
               <select
                 value={filters.region}
                 onChange={(e) => onChange({ region: e.target.value })}
-                className="rounded-full border border-white/70 dark:border-white/12 bg-white/70 dark:bg-white/[0.08] py-1.5 pl-8 pr-6 text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:outline-none"
+                className="rounded-full border border-zinc-200/90 dark:border-white/12 bg-zinc-50 dark:bg-white/[0.07] py-1.5 pl-8 pr-6 text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:outline-none"
               >
                 <option value="all">全部地区 / IP</option>
                 <option value="__untagged__">未标注地区</option>
@@ -220,29 +225,25 @@ export function FilterBar({
               {topRegions.slice(0, 7).map((r) => {
                 const active = filters.region === r.name;
                 return (
-                  <motion.button
-                    whileTap={{ scale: 0.94 }}
+                  <button
                     key={r.name}
                     type="button"
-                    onClick={() =>
-                      onChange({ region: active ? 'all' : r.name })
-                    }
+                    onClick={() => onChange({ region: active ? 'all' : r.name })}
                     className={`rounded-full px-2.5 py-1 text-xs font-medium transition ${
                       active
-                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
-                        : 'bg-zinc-900/[0.045] dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-900/[0.09] dark:hover:bg-white/[0.12]'
+                        ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
+                        : 'bg-zinc-100 dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/80 dark:hover:bg-white/12'
                     }`}
                   >
                     {r.name}
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="h-4 w-px bg-zinc-900/10 dark:bg-white/10 hidden sm:block" />
+          <div className="h-4 w-px bg-zinc-200 dark:bg-white/10 hidden sm:block" />
 
-          {/* Price Tier */}
           <div className="relative shrink-0">
             <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
             <select
@@ -250,7 +251,7 @@ export function FilterBar({
               onChange={(e) =>
                 onChange({ priceTier: e.target.value as FilterState['priceTier'] })
               }
-              className="rounded-full border border-white/70 dark:border-white/12 bg-white/70 dark:bg-white/[0.08] py-1.5 pl-8 pr-6 text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:outline-none"
+              className="rounded-full border border-zinc-200/90 dark:border-white/12 bg-zinc-50 dark:bg-white/[0.07] py-1.5 pl-8 pr-6 text-xs font-medium text-zinc-700 dark:text-zinc-200 focus:outline-none"
             >
               {PRICE_OPTIONS.map((p) => (
                 <option key={p.value} value={p.value}>
@@ -260,52 +261,57 @@ export function FilterBar({
             </select>
           </div>
 
-          {/* Evidence Filter Pill */}
-          <motion.button
-            whileTap={{ scale: 0.94 }}
+          <button
             type="button"
             onClick={() =>
               onChange({ onlyWithEvidence: !filters.onlyWithEvidence })
             }
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
               filters.onlyWithEvidence
-                ? 'border-amber-400/60 bg-amber-500/18 text-amber-800 dark:text-amber-200 shadow-xs'
-                : 'border-white/70 dark:border-white/12 bg-white/65 dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-300 hover:bg-white/90 dark:hover:bg-white/12'
+                ? 'border-red-500/40 bg-red-600 text-white'
+                : 'border-zinc-200/90 dark:border-white/12 bg-zinc-50 dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-300'
             }`}
           >
             <Link2 className="h-3.5 w-3.5" />
-            仅看含证据链
-          </motion.button>
+            仅看含证据
+          </button>
         </div>
 
-        {/* Smart Tags Strip */}
+        {/* Clean Two-Color Semantic Tags: Green (Good) & Red (Warning) */}
         {availableTags.length > 0 && (
-          <div className="pt-2 border-t border-zinc-900/[0.06] dark:border-white/[0.07] flex items-center gap-1.5 overflow-x-auto md:overflow-visible md:flex-wrap no-scrollbar scroll-fade-x md:no-mask pr-5 md:pr-0">
+          <div className="pt-2 border-t border-zinc-100 dark:border-white/[0.07] flex items-center gap-1.5 overflow-x-auto md:overflow-visible md:flex-wrap no-scrollbar scroll-fade-x md:no-mask pr-5 md:pr-0">
             <span className="shrink-0 text-[11px] font-medium text-zinc-400 mr-0.5">
               标签
             </span>
             {availableTags.slice(0, 14).map((t) => {
               const active = filters.tag === t.name;
-              const isRed = t.kind === 'red';
+              const isGood = t.kind === 'red';
               return (
-                <motion.button
-                  whileTap={{ scale: 0.94 }}
+                <button
                   key={`${t.kind}-${t.name}`}
                   type="button"
                   onClick={() => onChange({ tag: active ? 'all' : t.name })}
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                     active
-                      ? isRed
-                        ? 'bg-teal-600 text-white shadow-xs'
-                        : 'bg-orange-600 text-white shadow-xs'
-                      : isRed
-                        ? 'bg-teal-50 text-teal-700 border border-teal-200/70 hover:bg-teal-100 dark:bg-teal-500/14 dark:text-teal-200 dark:border-teal-400/20'
-                        : 'bg-orange-50 text-orange-700 border border-orange-200/70 hover:bg-orange-100 dark:bg-orange-500/14 dark:text-orange-200 dark:border-orange-400/20'
+                      ? isGood
+                        ? isMinimal
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-rose-500 text-white'
+                        : isMinimal
+                          ? 'bg-red-600 text-white'
+                          : 'bg-amber-600 text-white'
+                      : isGood
+                        ? isMinimal
+                          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/12 dark:text-emerald-300'
+                          : 'bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-500/12 dark:text-rose-300'
+                        : isMinimal
+                          ? 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-500/12 dark:text-red-300'
+                          : 'bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-500/12 dark:text-amber-300'
                   }`}
                 >
                   {t.name}
                   <span className="ml-1 opacity-55">{t.count}</span>
-                </motion.button>
+                </button>
               );
             })}
           </div>
