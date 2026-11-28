@@ -1,0 +1,73 @@
+name: 投稿 / 补充摄影师口碑与图文证据
+description: 提交新的红榜种草、黑榜避雷，或为已有摄影师补充头像、各平台主页链接、主页截图与翻车作品图
+title: "[投稿] "
+labels: ["社区投稿"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢共同维护二次元摄影口碑与避雷榜！请客观真实填写，注意对无关人员隐私打码。
+        **提示**：头像、各平台主页截图（防换 CN）、翻车作品图/实拍图可直接拖拽粘贴到下方文本框中上传。
+
+  - type: dropdown
+    id: board
+    attributes:
+      label: 榜单归属
+      options:
+        - 黑榜避雷（踩雷 / 翻车 / 态度或边界问题）
+        - 红榜种草（好评 / 宝藏推荐）
+        - 为已有摄影补充资料（头像 / 主页 / 截图 / 澄清反转）
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: 摄影师名字 / CN（如有曾用名请一并注明）
+      placeholder: 例如：红桑 / 银樂
+    validations:
+      required: true
+
+  - type: input
+    id: region
+    attributes:
+      label: 常驻地区 / IP
+      placeholder: 例如：上海 / 杭州 / 成都 / 江浙沪
+
+  - type: input
+    id: price
+    attributes:
+      label: 参考价格
+      placeholder: 例如：单人400双人500 / 场照80 / 互勉
+
+  - type: textarea
+    id: links
+    attributes:
+      label: 各平台主页链接（小红书 / 抖音 / 微博 / B站 / LOFTER / 米画师）
+      description: 建议附带真实主页 URL，防止后续换 CN 找不到对应账号
+      placeholder: |
+        - 小红书主页：https://www.xiaohongshu.com/user/profile/...
+        - 抖音主页：https://www.douyin.com/user/...
+
+  - type: textarea
+    id: review
+    attributes:
+      label: 约拍体验 / 避雷详情
+      placeholder: 请客观描述拍摄体验、返图效率、沟通态度、是否存在 AI 修图/拖图/翻车等情况
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 头像 / 平台主页截图 / 翻车作品图 / 实拍例图 / 聊天证据
+      description: 直接将图片拖拽或粘贴到此处即可自动上传托管
+      placeholder: 请在此粘贴头像、主页截图或翻车实拍对比图...
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: 投稿须知确认
+      options:
+        - label: 本人确认所填内容基于真实经历或公开信息，不恶意造谣，并同意以非商业共享协议（CC BY-NC-SA 4.0）收录展示。
+          required: true

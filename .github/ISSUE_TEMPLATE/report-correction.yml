@@ -1,0 +1,29 @@
+name: 信息纠错 / 澄清反转 / 侵权申诉
+description: 提交事实澄清、证伪证据，或申请更正/删除失实与涉隐私信息
+title: "[纠错/澄清] "
+labels: ["纠错澄清"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 涉及的摄影师名字 / CN
+    validations:
+      required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: 申请类型
+      options:
+        - 补充澄清贴 / 反转证据
+        - 更正错误价格 / 地区 / 平台账号
+        - 隐私信息打码或删除申请
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 说明与佐证材料（可直接拖入截图或贴上链接）
+    validations:
+      required: true

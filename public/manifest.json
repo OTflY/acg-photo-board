@@ -1,0 +1,18 @@
+{
+  "name": "次元摄榜 · 二次元摄影红黑榜",
+  "short_name": "次元摄榜",
+  "description": "二次元 Cosplay 摄影红黑榜跨端查询、筛选、对比与 Excel 导入工具",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F6F3",
+  "theme_color": "#E11D48",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

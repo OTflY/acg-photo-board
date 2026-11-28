@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Android build artifacts & private signing keys (NEVER commit private keystores!)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/*.jks
+android/app/*.keystore
+exports/*.apk
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+*.log
+*.tsbuildinfo
+scripts/omp-crawl-task.md
+scripts/merge-extracted-data.mjs
